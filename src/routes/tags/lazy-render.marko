@@ -1,0 +1,50 @@
+export interface Input {
+  src: string;
+}
+
+<id/rootId/>
+<let/src="">
+<let/isPending=true>
+<let/isError=false>
+<let/results=[]>
+<log={ results: results.length, isPending, isError }>
+
+<div id=rootId>
+  <if=isPending>
+    <div>pending</div>
+  </if>
+  <else if=isError>
+    <div>error</div>
+  </else>
+  <else if=results.length>
+    <div>${JSON.stringify(results)}</div>
+  </else>
+</div>
+
+<script>
+  const el = document.getElementById(rootId) as HTMLElement;
+  const observer = new IntersectionObserver((entries) => {
+    if (entries.some((e) => e.intersectionRatio > 0)) {
+      src = input.src;
+      observer.unobserve(el);
+    }
+  });
+  observer.observe(el);
+  $signal.onabort = () => {
+    observer.disconnect();
+  };
+</script>
+
+<script>
+  if (!src) {
+    return;
+  }
+
+  // pretend to fetch from src;
+  isPending = true;
+  setTimeout(() => {
+    results = ["a", "b"];
+    isPending = false;
+  }, 200)
+</script>
+
